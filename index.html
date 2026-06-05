@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDCA 実践ノート</title>
+<style>
+  /* 端末内蔵の日本語フォントを使用（外部読み込みなし＝オフラインでも確実に表示） */
+  :root{
+    --serif:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho",YuMincho,"游明朝",serif;
+    --gothic:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic","游ゴシック",sans-serif;
+  }
+  :root{
+    --paper:#f4efe6;
+    --paper-2:#ece4d6;
+    --ink:#2b2722;
+    --ink-soft:#5c544a;
+    --ink-faint:#8c8275;
+    --line:#d8cfbf;
+    --card:#fbf8f1;
+    --p:#3a6b7e;
+    --d:#5b7a4b;
+    --c:#b58a2e;
+    --a:#a8533f;
+    --shadow:0 1px 2px rgba(43,39,34,.06),0 8px 24px rgba(43,39,34,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);
+    font-family:var(--gothic);-webkit-font-smoothing:antialiased;
+    line-height:1.7}
+  body{
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.5), transparent 38%),
+      radial-gradient(circle at 88% 82%, rgba(184,170,148,.18), transparent 42%);
+    min-height:100vh;padding:0 0 80px;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 18px}
+  header{padding:30px 18px 18px;max-width:680px;margin:0 auto}
+  .kicker{font-size:11px;letter-spacing:.32em;color:var(--ink-faint);
+    text-transform:uppercase;margin-bottom:6px}
+  h1{font-family:var(--serif);font-weight:700;font-size:30px;
+    letter-spacing:.04em;line-height:1.25}
+  .lede{color:var(--ink-soft);font-size:13.5px;margin-top:8px;max-width:52ch}
+  .newbar{display:flex;gap:8px;margin:22px 0 10px}
+  .newbar input{flex:1;border:1px solid var(--line);background:var(--card);
+    border-radius:10px;padding:12px 14px;font-size:15px;color:var(--ink);
+    font-family:inherit;outline:none;transition:border-color .2s}
+  .newbar input:focus{border-color:var(--ink-soft)}
+  .newbar input::placeholder{color:var(--ink-faint)}
+  button{font-family:inherit;cursor:pointer;border:none}
+  .btn-primary{background:var(--ink);color:var(--paper);border-radius:10px;
+    padding:0 20px;font-size:14px;font-weight:500;letter-spacing:.04em;
+    white-space:nowrap;transition:transform .12s,opacity .2s}
+  .btn-primary:active{transform:scale(.97)}
+  .btn-primary:disabled{opacity:.35;cursor:default}
+  .tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 0 14px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;background:var(--paper-2);border:1px solid var(--line);
+    color:var(--ink-soft);padding:7px 14px;border-radius:999px;font-size:12.5px;
+    max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .18s}
+  .tab.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .empty{text-align:center;padding:54px 20px;color:var(--ink-faint)}
+  .empty .mark{font-family:var(--serif);font-size:46px;color:var(--line);letter-spacing:.1em}
+  .empty p{margin-top:10px;font-size:13.5px}
+  .cyclehead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:8px 0 16px}
+  .cyclehead h2{font-family:var(--serif);font-size:21px;font-weight:600;letter-spacing:.03em;line-height:1.35}
+  .cyclehead .date{font-size:11.5px;color:var(--ink-faint);margin-top:4px;letter-spacing:.05em}
+  .iconbtn{background:none;color:var(--ink-faint);font-size:12px;border:1px solid var(--line);
+    border-radius:8px;padding:6px 10px;white-space:nowrap;transition:color .2s,border-color .2s}
+  .iconbtn:active{color:var(--a);border-color:var(--a)}
+  .rail{display:flex;gap:5px;margin-bottom:22px}
+  .rail .seg{flex:1;height:4px;border-radius:99px;background:var(--line)}
+  .rail .seg.p.on{background:var(--p)}
+  .rail .seg.d.on{background:var(--d)}
+  .rail .seg.c.on{background:var(--c)}
+  .rail .seg.a.on{background:var(--a)}
+  .phase{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:18px 18px 8px;margin-bottom:14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .phase::before{content:"";position:absolute;top:0;left:0;width:5px;height:100%}
+  .phase.p::before{background:var(--p)}
+  .phase.d::before{background:var(--d)}
+  .phase.c::before{background:var(--c)}
+  .phase.a::before{background:var(--a)}
+  .ph-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+  .ph-badge{font-family:var(--serif);font-weight:700;font-size:22px;
+    width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+  .phase.p .ph-badge{background:var(--p)}
+  .phase.d .ph-badge{background:var(--d)}
+  .phase.c .ph-badge{background:var(--c)}
+  .phase.a .ph-badge{background:var(--a)}
+  .ph-title{font-weight:700;font-size:16px;letter-spacing:.04em}
+  .ph-sub{font-size:11.5px;color:var(--ink-faint);letter-spacing:.04em}
+  .ph-desc{font-size:12.5px;color:var(--ink-soft);margin:4px 0 12px;
+    padding:9px 12px;background:var(--paper);border-radius:9px;line-height:1.65}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;font-weight:500;color:var(--ink);margin-bottom:5px}
+  .field label .hint{color:var(--ink-faint);font-weight:400;font-size:11px}
+  .field textarea,.field input[type=text],.field input[type=date]{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:10px 12px;font-size:14px;font-family:inherit;color:var(--ink);
+    resize:vertical;outline:none;transition:border-color .2s;line-height:1.6}
+  .field textarea{min-height:54px}
+  .field textarea:focus,.field input:focus{border-color:var(--ink-soft)}
+  .field textarea::placeholder,.field input::placeholder{color:var(--ink-faint);font-size:13px}
+  .actions{display:flex;gap:8px;margin-top:18px}
+  .actions button{flex:1;border-radius:11px;padding:13px;font-size:13.5px;font-weight:500;letter-spacing:.04em}
+  .btn-ghost{background:var(--paper-2);color:var(--ink-soft);border:1px solid var(--line)}
+  .btn-ghost:active{background:var(--line)}
+  .saved{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--paper);padding:9px 20px;border-radius:99px;font-size:12.5px;
+    letter-spacing:.06em;opacity:0;pointer-events:none;transition:all .3s;box-shadow:var(--shadow);z-index:50}
+  .saved.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Plan · Do · Check · Act</div>
+  <h1>PDCA 実践ノート</h1>
+  <p class="lede">回したいテーマを書いて、4つのフェーズを順に埋めていくだけ。各欄のガイドに沿って書けば、自然とサイクルが回ります。入力内容はこの端末に保存されます。</p>
+</header>
+
+<div class="wrap">
+  <div class="newbar">
+    <input id="newTitle" type="text" placeholder="例：朝の作業効率を上げる / 商談の成約率改善" maxlength="60">
+    <button class="btn-primary" id="newBtn" disabled>はじめる</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="main"></div>
+</div>
+
+<div class="saved" id="toast">保存しました</div>
+
+<script>
+const PHASES = [
+  { key:"p", letter:"P", title:"Plan ／ 計画", sub:"何を・どこまで・いつまでに",
+    desc:"ゴールはできるだけ具体的に。「測れる形」にしておくと、あとのCheckが楽になります。",
+    fields:[
+      {id:"goal", label:"目標", hint:"具体的・測定可能に", ph:"例：1日の集中作業を2時間→3時間に増やす", area:true},
+      {id:"criteria", label:"成功の基準", hint:"何がどうなれば達成？", ph:"例：1週間の平均で3時間に到達したらOK", area:true},
+      {id:"steps", label:"具体的なアクション", hint:"やることを箇条書きで", ph:"・朝イチで最重要タスクを1つ決める\n・通知を9時まで切る", area:true},
+      {id:"deadline", label:"期限", hint:"", ph:"", date:true},
+    ]},
+  { key:"d", letter:"D", title:"Do ／ 実行", sub:"やったこと・気づき",
+    desc:"計画どおりか否かより「事実」を残すのが目的。途中の気づきもメモしておくとActで効きます。",
+    fields:[
+      {id:"actions", label:"実際にやったこと", hint:"", ph:"例：月〜金、朝9時まで通知オフを実践", area:true},
+      {id:"notes", label:"途中の気づき・記録", hint:"", ph:"例：水曜だけ会議で崩れた。午後の集中は続かない。", area:true},
+    ]},
+  { key:"c", letter:"C", title:"Check ／ 評価", sub:"結果と原因の分析",
+    desc:"目標と照らして「できた／できなかった」を切り分け、その原因まで掘り下げます。",
+    fields:[
+      {id:"results", label:"結果", hint:"目標と比べてどうだった？", ph:"例：平均2.6時間。目標未達だが先週比+0.5h", area:true},
+      {id:"worked", label:"うまくいったこと", hint:"", ph:"例：朝の通知オフは集中に効果大", area:true},
+      {id:"didnt", label:"うまくいかなかったこと・原因", hint:"なぜ？まで書く", ph:"例：会議が入る日に崩れる→前夜に予定を確認していない", area:true},
+    ]},
+  { key:"a", letter:"A", title:"Act ／ 改善", sub:"次にどうつなげるか",
+    desc:"「続けること」と「変えること」を決めて、次のサイクルの計画に渡します。これで一周が完成。",
+    fields:[
+      {id:"keep", label:"続けること", hint:"効いた打ち手", ph:"例：朝の通知オフは継続", area:true},
+      {id:"change", label:"変えること・次に試すこと", hint:"", ph:"例：会議のある日は前夜に作業枠を再配置する", area:true},
+      {id:"next", label:"次のサイクルへ", hint:"次の目標やテーマ", ph:"例：会議日でも2.5h確保できる組み方を試す", area:true},
+    ]},
+];
+
+const STORE_KEY="pdca_cycles_v1";
+
+/* localStorage が使えない環境（iOSのローカルファイル/プライベートモード等）でも
+   その場限りでは動くよう、メモリ上の保存先を用意してフォールバックする */
+let memStore={};
+let storageOK=true;
+try{
+  const t="__pdca_test__";
+  localStorage.setItem(t,"1"); localStorage.removeItem(t);
+}catch(e){ storageOK=false; }
+const store={
+  get(k){ return storageOK?localStorage.getItem(k):(k in memStore?memStore[k]:null); },
+  set(k,v){ if(storageOK){ localStorage.setItem(k,v); } else { memStore[k]=v; } }
+};
+
+let cycles=[];
+let activeId=null;
+let saveTimer=null;
+
+const $=s=>document.querySelector(s);
+const tabsEl=$("#tabs"), mainEl=$("#main"), toastEl=$("#toast");
+const newTitle=$("#newTitle"), newBtn=$("#newBtn");
+
+newTitle.addEventListener("input",()=>{newBtn.disabled=!newTitle.value.trim();});
+newTitle.addEventListener("keydown",e=>{if(e.key==="Enter"&&newTitle.value.trim())createCycle();});
+newBtn.addEventListener("click",createCycle);
+
+function fmtDate(ts){
+  const d=new Date(ts);
+  return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+}
+
+function loadAll(){
+  try{
+    const raw=store.get(STORE_KEY);
+    cycles=raw?JSON.parse(raw):[];
+  }catch(e){ cycles=[]; }
+  cycles.sort((a,b)=>b.createdAt-a.createdAt);
+  if(cycles.length && !activeId) activeId=cycles[0].id;
+  render();
+}
+
+function saveAll(){
+  try{ store.set(STORE_KEY, JSON.stringify(cycles)); }
+  catch(e){ console.error("save failed",e); }
+}
+
+function createCycle(){
+  const title=newTitle.value.trim();
+  if(!title) return;
+  cycles.unshift({id:Date.now(), title, createdAt:Date.now(), data:{p:{},d:{},c:{},a:{}}});
+  activeId=cycles[0].id;
+  newTitle.value=""; newBtn.disabled=true;
+  saveAll(); render();
+}
+
+function deleteCycle(id){
+  if(!confirm("このサイクルを削除します。よろしいですか？")) return;
+  cycles=cycles.filter(c=>c.id!==id);
+  if(activeId===id) activeId=cycles.length?cycles[0].id:null;
+  saveAll(); render();
+}
+
+function toast(msg="保存しました"){
+  toastEl.textContent=msg;
+  toastEl.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>toastEl.classList.remove("show"),1300);
+}
+
+function onEdit(phaseKey,fieldId,val){
+  const c=cycles.find(x=>x.id===activeId);
+  if(!c) return;
+  c.data[phaseKey][fieldId]=val;
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{ saveAll(); toast(); updateRail(c); },600);
+}
+
+function phaseFilled(c,key){
+  const d=c.data[key]||{};
+  return Object.values(d).some(v=>v&&String(v).trim());
+}
+
+function updateRail(c){
+  PHASES.forEach(p=>{
+    const seg=document.querySelector(`.rail .seg.${p.key}`);
+    if(seg) seg.classList.toggle("on",phaseFilled(c,p.key));
+  });
+}
+
+function copyCycle(c){
+  let t=`【PDCA】${c.title}（${fmtDate(c.createdAt)}）\n`;
+  PHASES.forEach(p=>{
+    t+=`\n■ ${p.title}\n`;
+    p.fields.forEach(f=>{
+      const v=(c.data[p.key]||{})[f.id];
+      if(v&&String(v).trim()) t+=`・${f.label}：${v}\n`;
+    });
+  });
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>toast("テキストをコピーしました"))
+      .catch(()=>fallbackCopy(t));
+  }else{
+    fallbackCopy(t);
+  }
+}
+
+function fallbackCopy(t){
+  try{
+    const ta=document.createElement("textarea");
+    ta.value=t; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+    toast("テキストをコピーしました");
+  }catch(e){ toast("コピーできませんでした"); }
+}
+
+function render(){
+  tabsEl.innerHTML="";
+  cycles.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="tab"+(c.id===activeId?" active":"");
+    b.textContent=c.title;
+    b.onclick=()=>{activeId=c.id;render();};
+    tabsEl.appendChild(b);
+  });
+
+  if(!cycles.length){
+    mainEl.innerHTML=`<div class="empty">
+      <div class="mark">改</div>
+      <p>上の欄にテーマを入れて「はじめる」を押すと<br>最初のサイクルが始まります。</p>
+    </div>`;
+    return;
+  }
+
+  const c=cycles.find(x=>x.id===activeId)||cycles[0];
+  activeId=c.id;
+
+  let html=`
+    <div class="cyclehead">
+      <div>
+        <h2>${escapeHtml(c.title)}</h2>
+        <div class="date">開始 ${fmtDate(c.createdAt)}</div>
+      </div>
+      <button class="iconbtn" data-del="${c.id}">削除</button>
+    </div>
+    <div class="rail">
+      ${PHASES.map(p=>`<div class="seg ${p.key}${phaseFilled(c,p.key)?" on":""}"></div>`).join("")}
+    </div>`;
+
+  PHASES.forEach(p=>{
+    html+=`<section class="phase ${p.key}">
+      <div class="ph-head">
+        <div class="ph-badge">${p.letter}</div>
+        <div>
+          <div class="ph-title">${p.title}</div>
+          <div class="ph-sub">${p.sub}</div>
+        </div>
+      </div>
+      <div class="ph-desc">${p.desc}</div>`;
+    p.fields.forEach(f=>{
+      const v=escapeHtml((c.data[p.key]||{})[f.id]||"");
+      const hint=f.hint?`<span class="hint">（${f.hint}）</span>`:"";
+      html+=`<div class="field"><label>${f.label} ${hint}</label>`;
+      if(f.date){
+        html+=`<input type="date" data-p="${p.key}" data-f="${f.id}" value="${v}">`;
+      }else if(f.area){
+        html+=`<textarea data-p="${p.key}" data-f="${f.id}" placeholder="${escapeAttr(f.ph)}">${v}</textarea>`;
+      }else{
+        html+=`<input type="text" data-p="${p.key}" data-f="${f.id}" value="${v}" placeholder="${escapeAttr(f.ph)}">`;
+      }
+      html+=`</div>`;
+    });
+    html+=`</section>`;
+  });
+
+  html+=`<div class="actions">
+    <button class="btn-ghost" id="copyBtn">テキストで書き出す</button>
+    <button class="btn-primary" id="newFromHere" style="flex:1">この振り返りから次を始める</button>
+  </div>`;
+
+  mainEl.innerHTML=html;
+
+  mainEl.querySelectorAll("[data-p]").forEach(el=>{
+    const ph=el.getAttribute("data-p"), fid=el.getAttribute("data-f");
+    el.addEventListener("input",()=>onEdit(ph,fid,el.value));
+    if(el.tagName==="TEXTAREA"){ autoGrow(el); el.addEventListener("input",()=>autoGrow(el)); }
+  });
+  mainEl.querySelector("[data-del]").addEventListener("click",e=>deleteCycle(+e.target.getAttribute("data-del")));
+  mainEl.querySelector("#copyBtn").addEventListener("click",()=>copyCycle(c));
+  mainEl.querySelector("#newFromHere").addEventListener("click",()=>{
+    const next=(c.data.a&&c.data.a.next)?c.data.a.next:"";
+    newTitle.value=next||(c.title+"（続き）");
+    newBtn.disabled=!newTitle.value.trim();
+    newTitle.scrollIntoView({behavior:"smooth",block:"center"});
+    newTitle.focus();
+  });
+}
+
+function autoGrow(el){ el.style.height="auto"; el.style.height=(el.scrollHeight+2)+"px"; }
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+function escapeAttr(s){return escapeHtml(s).replace(/\n/g,"&#10;");}
+
+loadAll();
+</script>
+</body>
+</html>
